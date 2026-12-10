@@ -235,6 +235,22 @@
         "FOLIO",
         "ENGINE"
       ]
+    },
+    "niv": {
+      "tagline": "An Izzet deck made to look like photocopied playtest cards",
+      "colours": [
+        "U",
+        "R"
+      ],
+      "intro": [
+        "Niv-Mizzet, the Firemind deals 1 damage whenever I draw a card, so most of the deck is blue and red spells that draw cards, and a few that make everyone draw a lot at once.",
+        "The frame is my take on the Zeta Set from Secret Lair and MSCHF, which looks like photocopies of early playtest cards. Grainy toner on cream paper, the picture cut around the text, the cost written as plain letters and \"Summon\" on the creatures, like the 1992 playtest cards. No border, no flavour text and no art credit.",
+        "The pictures are things most people will know from films and books, picked to fit the card's name: Smaug for Niv-Mizzet, an Uno reverse card for Counterspell, the One Ring for Sol Ring, and Wilson from Cast Away on an Island."
+      ],
+      "frames_intro": "One frame, in six layouts copied from cards in the Zeta Set.",
+      "frames": [
+        "ZETA"
+      ]
     }
   },
   "frames": {
@@ -584,9 +600,14 @@
     "ENGINE": {
       "name": "Engine",
       "text": "Near full art on a dark ground with rounded corners, for the mana rocks and other mana engines."
+    },
+    "ZETA": {
+      "name": "Zeta",
+      "text": "A photocopy on cream paper with heavy toner grain. The picture is cut around the text, the cost is plain letters like \"2UURR\", and creatures say \"Summon\" over their type, like the 1992 playtest cards."
     }
   },
   "news": {
+    "2026-12-10/niv": "Niv-Mizzet, the Firemind: a new Izzet deck, all 100 cards in the Zeta frame, made to look like photocopies.",
     "2026-11-27/vesuva": "The rest of the Omo deck, with its eight tokens. The deck is finished now.",
     "2026-11-26/vesuva": "Omo, Queen of Vesuva: a new lands deck, with its own frame for each group of cards.",
     "2026-11-25/power": "The nine Power cards, all in the Bitmap frame.",
