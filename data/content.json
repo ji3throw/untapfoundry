@@ -251,6 +251,38 @@
       "frames": [
         "ZETA"
       ]
+    },
+    "caesar": {
+      "tagline": "A Mardu deck that attacks every turn, made to look like photocopied playtest cards",
+      "colours": [
+        "W",
+        "B",
+        "R"
+      ],
+      "intro": [
+        "Caesar, Legion's Emperor lets me sacrifice a creature whenever I attack, to make two soldiers that attack too, draw a card, or hit an opponent for each token I have. So the deck is cheap creatures and tokens, and cards that deal damage when they attack or die.",
+        "It's my second deck in the Zeta frame, after Niv-Mizzet. The pictures lean on Fallout: New Vegas, Rome, war and fire: Caesar's own portrait from the game, the Mojave desert for Plains and its mountains for Mountain, a solar eclipse for Sol Ring. No picture is used twice across the two decks."
+      ],
+      "frames_intro": "One frame, in the same six layouts as the Niv-Mizzet deck.",
+      "frames": [
+        "ZETA"
+      ]
+    }
+  },
+  "groups": {
+    "_note": "Groups of decks with a hub page of their own (zeta/). A deck joins one with \"group\" in the MTG repo's tools/site_collections.json.",
+    "zeta": {
+      "eyebrow": "Commander",
+      "title": "Zeta decks",
+      "tagline": "Whole Commander decks made to look like photocopied playtest cards.",
+      "intro": [
+        "The Zeta Set from Secret Lair and MSCHF looks like photocopies of early playtest cards. I liked it enough to make whole decks in that style, so they get their own page here, apart from my other decks.",
+        "Every card in them uses the same Zeta frame. The pictures are things most people know from films, games and books, picked to fit the card's name. There's no flavour text and no art credit, same as the real set.",
+        "I'm making a few more of these, and they'll show up here as I finish them."
+      ],
+      "frames": [
+        "ZETA"
+      ]
     }
   },
   "frames": {
@@ -611,6 +643,7 @@
     "2026-11-27/vesuva": "The rest of the Omo deck, with its eight tokens. The deck is finished now.",
     "2026-11-26/vesuva": "Omo, Queen of Vesuva: a new lands deck, with its own frame for each group of cards.",
     "2026-11-25/power": "The nine Power cards, all in the Bitmap frame.",
-    "2026-11-24/occult": "The rest of Be'lakor. The deck is finished now, all 100 cards."
+    "2026-11-24/occult": "The rest of Be'lakor. The deck is finished now, all 100 cards.",
+    "2026-12-12/caesar": "Caesar, Legion's Emperor: my second Zeta deck, all 100 cards. The Zeta decks have their own page now."
   }
 }

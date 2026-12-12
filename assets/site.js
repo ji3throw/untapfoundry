@@ -60,25 +60,38 @@
   function pageOf(d) {
     if (d.kind === 'series') return inlineSeries(d) ? ROOT + 'collections/#' + d.id : ROOT + 'series/' + d.id + '/';
     if (d.kind === 'singles') return ROOT + 'collections/#singles-section';
+    if (d.group) return ROOT + d.group + '/' + d.id + '/';
     return ROOT + 'decks/' + d.id + '/';
   }
   var CURRENT = document.body.getAttribute('data-deck') || '';
+  // a group of decks with a hub page of its own (zeta/), kept apart from the regular decks; a new deck joins one with
+  // "group" in the MTG repo's site_collections.json, and its title and intro are under "groups" in content.json
+  var GROUP = document.body.getAttribute('data-group') || '';
+  function regularDeck(d) { return (d.kind || 'deck') === 'deck' && !d.group; }
+  function groupDecks(data, g) {
+    return data.decks.filter(function (d) { return d.group === g; })
+      .sort(function (a, b) { return a.updated === b.updated ? 0 : (a.updated < b.updated ? 1 : -1); });
+  }
 
   function header() {
     var nav = el('nav', { class: 'nav', id: 'nav', 'aria-label': 'Main' });
     // Decks: a menu filled in once the data is loaded, so every new deck shows up by itself
     var panel = el('div', { class: 'menu-panel', id: 'deck-menu', hidden: true }, [
       el('div', { class: 'menu-list', id: 'deck-menu-list' }, [el('span', { class: 'muted', text: 'Loading…' })]),
-      el('a', { class: 'menu-all', href: ROOT + 'decks/', text: 'All decks →' })
+      el('div', { class: 'menu-foot' }, [
+        el('a', { class: 'menu-all', href: ROOT + 'decks/', text: 'All decks →' }),
+        el('a', { class: 'menu-all', href: ROOT + 'zeta/', text: 'Zeta decks →' })
+      ])
     ]);
     var toggle = el('button', { class: 'menu-toggle', type: 'button', 'aria-expanded': 'false', 'aria-controls': 'deck-menu',
-      'aria-current': PAGE === 'decks' || (PAGE === 'collection' && document.body.getAttribute('data-kind') === 'deck') ? 'page' : null,
+      'aria-current': PAGE === 'decks' || (PAGE === 'collection' && document.body.getAttribute('data-kind') === 'deck' && !GROUP) ? 'page' : null,
       html: 'Decks <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>' });
     function setOpen(o) { panel.hidden = !o; toggle.setAttribute('aria-expanded', o ? 'true' : 'false'); }
     toggle.addEventListener('click', function (e) { e.stopPropagation(); setOpen(panel.hidden); });
     document.addEventListener('click', function (e) { if (!panel.hidden && !panel.contains(e.target)) setOpen(false); });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !panel.hidden) { setOpen(false); toggle.focus(); } });
     nav.appendChild(el('div', { class: 'menu' }, [toggle, panel]));
+    nav.appendChild(el('a', { href: ROOT + 'zeta/', text: 'Zeta', 'aria-current': GROUP === 'zeta' ? 'page' : null }));
     nav.appendChild(el('a', { href: ROOT + 'collections/', text: 'Series & one-offs',
       'aria-current': PAGE === 'collections' || document.body.getAttribute('data-kind') === 'series' ? 'page' : null }));
     nav.appendChild(el('a', { href: ROOT + 'cards/', text: 'All cards', 'aria-current': PAGE === 'cards' ? 'page' : null }));
@@ -100,7 +113,7 @@
   function fillMenu(data) {
     var list = $('#deck-menu-list');
     if (!list) return;
-    var decks = data.decks.filter(function (d) { return d.kind === 'deck'; })
+    var decks = data.decks.filter(regularDeck)
       .sort(function (a, b) { return a.updated < b.updated ? 1 : -1; });
     list.replaceChildren.apply(list, decks.map(function (d) {
       var cmd = commanderOf(data, d.id), info = data.content.decks[d.id] || {};
@@ -133,6 +146,7 @@
           el('li', null, [el('a', { href: ROOT + 'new/', text: "What's new" })]),
           el('li', null, [el('a', { href: ROOT + 'cards/', text: 'All cards' })]),
           el('li', null, [el('a', { href: ROOT + 'decks/', text: 'All decks' })]),
+          el('li', null, [el('a', { href: ROOT + 'zeta/', text: 'Zeta decks' })]),
           el('li', null, [el('a', { href: ROOT + 'collections/', text: 'Series & one-offs' })]),
           el('li', null, [el('a', { href: ROOT + 'about/', text: 'About' })]),
           el('li', null, [el('a', { href: ROOT + 'legal/', text: 'Legal and credits' })])
@@ -184,12 +198,15 @@
   function vname(c) {
     var v = c.version || '', f = (c.frame || '').toLowerCase() + '-';
     if (v.toLowerCase().indexOf(f) === 0) v = v.slice(f.length);
+    // a deck's own name in the variant (zeta-caesar, zeta-caesar-b) says nothing on that deck's cards
+    if (c.deck && v.toLowerCase() === c.deck) v = '';
+    else if (c.deck && v.toLowerCase().indexOf(c.deck + '-') === 0) v = v.slice(c.deck.length + 1);
     return v.charAt(0).toUpperCase() + v.slice(1);
   }
-  function vtag(c) { return c.version && c.version.toUpperCase() !== c.frame ? ' · ' + vname(c) : ''; }
+  function vtag(c) { return c.version && c.version.toUpperCase() !== c.frame && vname(c) ? ' · ' + vname(c) : ''; }
   function versionLabel(c, all) {
     if (c.version && c.version.toUpperCase() === c.frame) return frameName({ content: { frames: {} } }, c.frame);
-    if (c.version) return vname(c);
+    if (c.version) return vname(c) || frameName({ content: { frames: {} } }, c.frame);
     if (all.length > 1 && all.every(function (x) { return !x.version; })) return '#' + (all.indexOf(c) + 1);
     return 'Standard';
   }
@@ -361,6 +378,7 @@
   // the cards grouped by the day they went up and the deck or series they belong to, newest first;
   // a card's other versions from the same day are tabs in its pop-up, so each card counts once
   var KIND_NAME = { deck: 'Deck', series: 'Series', singles: 'One-offs' };
+  function groupName(g) { return g.charAt(0).toUpperCase() + g.slice(1); }
   function batches(data) {
     var by = {}, out = [];
     data.cards.forEach(function (c) {
@@ -379,7 +397,7 @@
     return el('div', { class: 'batch-head' }, [
       el('p', { class: 'eyebrow', text: fmtDate(b.date) }),
       el(tag || 'h3', null, [el('a', { href: pageOf(b.d), text: b.d.title })]),
-      el('p', { class: 'muted', text: (KIND_NAME[b.d.kind] || 'Deck') + ' · ' + n + (n === 1 ? ' new card' : ' new cards') })
+      el('p', { class: 'muted', text: (b.d.group ? groupName(b.d.group) + ' deck' : KIND_NAME[b.d.kind] || 'Deck') + ' · ' + n + (n === 1 ? ' new card' : ' new cards') })
     ]);
   }
 
@@ -411,7 +429,7 @@
   }
 
   function newest(data, kind) {
-    return data.decks.filter(function (d) { return (d.kind || 'deck') === kind; })
+    return data.decks.filter(function (d) { return (d.kind || 'deck') === kind && !d.group; })
       .sort(function (a, b) { return a.updated === b.updated ? 0 : (a.updated < b.updated ? 1 : -1); });
   }
   function singlesOf(data) {
@@ -419,6 +437,48 @@
     data.decks.forEach(function (d) { if (d.kind === 'singles') ids[d.id] = 1; });
     return data.cards.filter(function (c) { return ids[c.deck] && !/back/i.test(c.version); })
       .sort(function (a, b) { return a.added === b.added ? b.order - a.order : (a.added < b.added ? 1 : -1); });
+  }
+
+  /* ---------- a group of decks (zeta) ---------- */
+  // a wide tile that leads to a group's hub page, with its commanders side by side
+  function groupBanner(data, g) {
+    var decks = groupDecks(data, g), info = (data.content.groups || {})[g] || {};
+    return el('a', { class: 'group-banner', href: ROOT + g + '/' }, [
+      el('div', { class: 'group-cmds' }, decks.slice(0, 4).map(function (d) {
+        return el('span', { class: 'mtg' }, [el('img', { src: ROOT + commanderOf(data, d.id).img + '-400.jpg', alt: '', loading: 'lazy', draggable: 'false' })]);
+      })),
+      el('div', null, [
+        el('p', { class: 'eyebrow', text: decks.length + (decks.length === 1 ? ' deck' : ' decks') }),
+        el('h3', { text: info.title || groupName(g) + ' decks' }),
+        el('p', { text: info.tagline || '' }),
+        el('span', { class: 'go', text: 'See the ' + groupName(g) + ' decks →' })
+      ])
+    ]);
+  }
+  function groupPage(data) {
+    var g = GROUP, info = (data.content.groups || {})[g] || {};
+    var decks = groupDecks(data, g);
+    var head = $('#group-head');
+    head.replaceChildren.apply(head, [
+      el('p', { class: 'eyebrow', text: info.eyebrow || 'Commander' }),
+      el('h1', { text: info.title || groupName(g) + ' decks' }),
+      el('p', { class: 'lede', text: info.tagline || '' })
+    ].concat((info.intro || []).map(function (t) { return el('p', { class: 'group-intro', text: t }); })));
+    var n = 0;
+    decks.forEach(function (d) { n += data.cards.filter(function (c) { return c.deck === d.id && !/back/i.test(c.version); }).length; });
+    $('#group-count').textContent = decks.length + (decks.length === 1 ? ' deck' : ' decks') + ' · ' + n + ' cards';
+    $('#group-decks').replaceChildren(decks.length ? deckTiles(data, decks) : el('p', { class: 'empty', text: 'No decks here yet.' }));
+    var all = $('#group-all');
+    if (all) all.href = ROOT + 'cards/?in=' + g;
+    // the frame they share and where it comes from
+    var fs = $('#group-frames'), codes = info.frames || [];
+    if (fs && codes.length) {
+      var fr = data.content.frames[codes[0]] || {};
+      fs.replaceChildren(
+        el('div', { class: 'section-head' }, [el('div', null, [el('p', { class: 'eyebrow', text: 'The frame' }), el('h2', { text: fr.name || codes[0] })])]),
+        el('p', { class: 'lede', style: 'margin-bottom:28px', text: fr.text || '' })
+      );
+    } else if (fs) fs.closest('section').hidden = true;
   }
 
   /* ---------- all decks ---------- */
@@ -436,6 +496,8 @@
       });
       count.textContent = shown.length + (shown.length === 1 ? ' deck' : ' decks');
       list.replaceChildren(shown.length ? deckTiles(data, shown) : el('p', { class: 'empty', text: 'No decks match.' }));
+      var zeta = groupDecks(data, 'zeta');
+      if (zeta.length) list.appendChild(groupBanner(data, 'zeta'));
     }
     search.addEventListener('input', render);
     render();
@@ -498,6 +560,13 @@
     var decks = newest(data, 'deck');
     var dt = $('#decks');
     if (dt) dt.replaceChildren(deckTiles(data, decks.slice(0, 3)));
+
+    // the Zeta decks, once there are any
+    var zs = $('#zeta-section');
+    if (zs && groupDecks(data, 'zeta').length) {
+      zs.hidden = false;
+      $('#zeta').replaceChildren(groupBanner(data, 'zeta'));
+    }
 
     // series and one-offs, once there are any
     var series = newest(data, 'series'), singles = singlesOf(data);
@@ -571,7 +640,8 @@
     var frameCodes = {};
     mine.forEach(function (c) { frameCodes[c.frame] = 1; });
     hero.replaceChildren(w, el('div', null, [
-      el('p', { class: 'eyebrow', text: (isDeck ? 'Commander deck' : 'Series') + (d.finished || !isDeck ? '' : ' · in progress') }),
+      d.group ? el('p', { class: 'eyebrow' }, [el('a', { href: ROOT + d.group + '/', text: '← ' + (((data.content.groups || {})[d.group] || {}).title || groupName(d.group) + ' decks') })])
+        : el('p', { class: 'eyebrow', text: (isDeck ? 'Commander deck' : 'Series') + (d.finished || !isDeck ? '' : ' · in progress') }),
       el('h1', { text: d.title }),
       el('p', { class: 'lede', text: info.tagline || '' })
     ].concat((info.intro || []).map(function (p) { return el('p', { text: p }); })).concat([
@@ -781,9 +851,15 @@
     function opt(v, t) { return el('option', { value: v, text: t }); }
     // collections grouped as decks, series and one-offs, in the site's order
     var where = ['deck', 'series', 'singles'].map(function (k) {
-      var ds = data.decks.filter(function (d) { return (d.kind || 'deck') === k; });
+      var ds = data.decks.filter(function (d) { return (d.kind || 'deck') === k && !d.group; });
       return ds.length ? el('optgroup', { label: KIND_LABEL[k] }, ds.map(function (d) { return opt(d.id, d.title); })) : null;
     }).filter(Boolean);
+    var groupIds = {};
+    data.decks.forEach(function (d) { if (d.group) groupIds[d.group] = 1; });
+    Object.keys(groupIds).forEach(function (g) {
+      var ds = data.decks.filter(function (d) { return d.group === g; });
+      where.splice(1, 0, el('optgroup', { label: groupName(g) + ' decks' }, [opt(g, 'Every ' + groupName(g) + ' deck')].concat(ds.map(function (d) { return opt(d.id, d.title); }))));
+    });
     var kinds = ['Creature', 'Planeswalker', 'Instant', 'Sorcery', 'Artifact', 'Enchantment', 'Battle', 'Land', 'Token'].filter(function (k) { return data.cards.some(function (c) { return c.kind === k; }); });
     var frameSet = {}, deckFrame = {};
     data.cards.forEach(function (c) {
@@ -825,7 +901,7 @@
       var on = Object.keys(state.colours).filter(function (k) { return state.colours[k]; });
       var hits = cards.filter(function (x) {
         if (!words.every(function (w) { return x.hay.indexOf(w) >= 0; })) return false;
-        if (state.deck && x.c.deck !== state.deck) return false;
+        if (state.deck && x.c.deck !== state.deck && x.d.group !== state.deck) return false;
         if (state.kind && x.c.kind !== state.kind) return false;
         if (state.frame && x.frames.indexOf(state.frame) < 0) return false;
         if (on.length && !on.every(function (k) { return x.c.colours.indexOf(k) >= 0; })) return false;
@@ -865,7 +941,7 @@
   header();
   footer();
   guard();
-  var VIEWS = { home: home, collection: deckPage, decks: decksPage, collections: collectionsPage, cards: cardsPage, 'new': newPage };
+  var VIEWS = { home: home, collection: deckPage, decks: decksPage, collections: collectionsPage, cards: cardsPage, 'new': newPage, group: groupPage };
   load().then(function (data) {
     fillMenu(data);
     if (VIEWS[PAGE]) VIEWS[PAGE](data);

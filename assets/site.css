@@ -282,11 +282,13 @@ dialog.viewer::backdrop { background: rgba(5, 5, 6, .82); backdrop-filter: blur(
 .menu-item small { display: block; color: var(--muted); font-size: 12.5px; line-height: 1.4; margin-top: 2px; }
 .menu-item .pip { width: 10px; height: 10px; }
 .mtg.mini { width: 40px; border-radius: 3px; box-shadow: none; }
-.menu-all { display: block; padding: 10px 12px 6px; font-size: 13px; color: var(--accent); text-decoration: none; border-top: 1px solid var(--line); margin-top: 6px; }
+.menu-foot { display: flex; justify-content: space-between; border-top: 1px solid var(--line); margin-top: 6px; }
+.menu-all { display: block; padding: 10px 12px 6px; font-size: 13px; color: var(--accent); text-decoration: none; }
 @media (max-width: 760px) {
   .menu-toggle { width: 100%; justify-content: space-between; padding: 10px 0; font-size: 16px; border-bottom: 1px solid var(--line); }
   .menu-panel { position: static; transform: none; width: auto; box-shadow: none; border: 0; padding: 4px 0 8px; background: transparent; }
   .nav .menu-item { border-bottom: 0; padding: 8px 4px; }
+  .nav .menu-foot a { border-bottom: 0; font-size: 14px; padding: 10px 4px 6px; }
 }
 [hidden] { display: none !important; }
 
@@ -337,3 +339,21 @@ dialog.viewer::backdrop { background: rgba(5, 5, 6, .82); backdrop-filter: blur(
 .news-batch .batch-head h2 { margin: 0 0 4px; }
 .news-batch .batch-head h2 a { text-decoration: none; }
 .news-note { max-width: 60ch; margin: -8px 0 22px; }
+
+/* A group of decks (zeta/): the banner that leads to its hub, and the hub's intro */
+.group-banner { display: grid; grid-template-columns: auto 1fr; gap: 28px; align-items: center; padding: 22px; text-decoration: none;
+  border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); transition: border-color .2s, transform .2s; }
+.group-banner:hover { border-color: var(--accent); transform: translateY(-2px); color: inherit; }
+.group-banner h3 { margin: 0 0 4px; }
+.group-banner p { margin: 0; color: var(--muted); }
+.group-banner .eyebrow { margin-bottom: 6px; }
+.group-banner .go { display: inline-block; margin-top: 10px; font-size: 14px; color: var(--accent); }
+.group-cmds { display: flex; }
+.group-cmds .mtg { width: 96px; box-shadow: var(--shadow); }
+.group-cmds .mtg + .mtg { margin-left: -40px; transform: rotate(4deg); }
+.group-slot, #deck-list .group-banner { margin-top: 20px; }
+.group-intro { max-width: 68ch; }
+@media (max-width: 760px) {
+  .group-banner { grid-template-columns: 1fr; gap: 18px; padding: 18px; }
+  .group-cmds .mtg { width: 84px; }
+}
