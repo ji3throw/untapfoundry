@@ -267,6 +267,28 @@
       "frames": [
         "ZETA"
       ]
+    },
+    "grolnok": {
+      "tagline": "A frog deck made to look like Japanese woodblock prints",
+      "colours": [
+        "G",
+        "U"
+      ],
+      "intro": [
+        "Grolnok, the Omnivore is a Simic frog deck. The frogs attack, cards go from my library to the graveyard, and Grolnok lets me play them later. Frogs turn up all over Japanese prints, so I made the whole deck look like one.",
+        "Each card type has its own frame from the same set. Creatures are woodblock prints with the name in a paper label and the power and toughness on a lily pad. Enchantments are round fans, artifacts are bowls mended with gold, the lands are Hiroshige's views of Edo, and Jace is a hanging scroll. Grolnok sits on gold leaf.",
+        "Every card has its Japanese name next to the English one. The art is prints by Hiroshige, Kuniyoshi, Hokusai and others. Most of the creatures are frogs, and the ones that aren't get pictures without frogs."
+      ],
+      "frames_intro": "Six frames from one set of woodblock designs, one for each card type.",
+      "sort": "frame",
+      "frames": [
+        "GROLNOK",
+        "KAWAZU",
+        "KAKEJIKU",
+        "UCHIWA",
+        "KINTSUGI",
+        "MEISHO"
+      ]
     }
   },
   "groups": {
@@ -636,6 +658,30 @@
     "ZETA": {
       "name": "Zeta",
       "text": "A photocopy on cream paper with heavy toner grain. The picture is cut around the text, the cost is plain letters like \"2UURR\", and creatures say \"Summon\" over their type, like the 1992 playtest cards."
+    },
+    "GROLNOK": {
+      "name": "Grolnok",
+      "text": "For the commander. The creature frame on gold leaf: the picture runs to the edge, the name sits on a gold panel, and gold seams run across the card."
+    },
+    "KAWAZU": {
+      "name": "Kawazu",
+      "text": "For the creatures. The whole card is the print: a coloured border, an indigo fade across the top of the picture, the name read downwards in a paper label, and the power and toughness on a lily pad."
+    },
+    "KAKEJIKU": {
+      "name": "Kakejiku",
+      "text": "For Jace, the one planeswalker. A hanging scroll with brocade around the picture, the abilities in rows, and his loyalty in a moon."
+    },
+    "UCHIWA": {
+      "name": "Uchiwa",
+      "text": "For the enchantments. The picture is a round fan on a pattern of waves."
+    },
+    "KINTSUGI": {
+      "name": "Kintsugi",
+      "text": "For the artifacts. A celadon bowl that broke and was mended with gold, with the gold seams running across the whole card."
+    },
+    "MEISHO": {
+      "name": "Meisho",
+      "text": "For the lands. Each one is a print from Hiroshige's One Hundred Famous Views of Edo, cropped past the print's own title labels."
     }
   },
   "news": {
@@ -644,6 +690,7 @@
     "2026-11-26/vesuva": "Omo, Queen of Vesuva: a new lands deck, with its own frame for each group of cards.",
     "2026-11-25/power": "The nine Power cards, all in the Bitmap frame.",
     "2026-11-24/occult": "The rest of Be'lakor. The deck is finished now, all 100 cards.",
-    "2026-12-12/caesar": "Caesar, Legion's Emperor: my second Zeta deck, all 100 cards. The Zeta decks have their own page now."
+    "2026-12-12/caesar": "Caesar, Legion's Emperor: my second Zeta deck, all 100 cards. The Zeta decks have their own page now.",
+    "2026-12-07/grolnok": "Grolnok, the Omnivore: a frog deck, all in Japanese woodblock frames."
   }
 }
